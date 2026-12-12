@@ -15,6 +15,20 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-acti
 button{font:inherit;background:#6b2a1d;color:#f6ead0;border:0;padding:8px 14px;touch-action:none}
 #pad{display:flex;gap:6px;justify-content:center;padding:6px}
 [hidden]{display:none!important}
+#wrap{overflow:hidden}
+#luz{pointer-events:none;box-shadow:inset 0 0 50px 8px #0007}
+#luz.noite{box-shadow:inset 0 0 90px 30px #000c}
+#box{z-index:2;border-radius:4px;box-shadow:0 10px 40px #000a}
+#joy{display:none}
+body.toque #pad{position:static;height:0;padding:0}
+body.toque [data-k]{position:fixed;z-index:1;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:84px;height:84px;border-radius:50%;border:3px solid #e8c874;background:#6b2a1dcc;font-size:15px;line-height:1.1;padding:4px}
+body.toque [data-k=e]{right:max(14px,env(safe-area-inset-right,0px));width:96px;height:96px}
+body.toque [data-k=w],body.toque [data-k=s],body.toque [data-k=a],body.toque [data-k=d]{display:none}
+body.toque.mini [data-k=a]{display:block;left:max(14px,env(safe-area-inset-left,0px));font-size:30px}
+body.toque.mini [data-k=d]{display:block;left:calc(max(14px,env(safe-area-inset-left,0px)) + 96px);font-size:30px}
+body.toque #joy{display:block;position:fixed;z-index:1;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:130px;height:130px;border-radius:50%;border:3px solid #e8c874aa;background:#0006;touch-action:none}
+body.toque.mini #joy{display:none}
+#joy i{position:absolute;left:37px;top:37px;width:56px;height:56px;border-radius:50%;background:#e8c874cc;pointer-events:none}
 </style></head><body>
 <div id="hud"><span id="time"></span><span id="sus"></span><span id="obj"></span></div>
 <div id="wrap"><canvas id="c" width="320" height="200"></canvas><div id="box"></div></div>
@@ -704,4 +718,142 @@ const parte=t=>t.split(';').map(s=>s.split('|'));
 const DIARIAS=parte('Acordou cedo, hein?|Minha galinha botou dois ovos.|O orvalho estava lindo.|Já provou o queijo novo?|Cuidado com a lama.;Minhas costas me matam.|O moleiro aumentou a farinha.|Perdi um botão por aí.|Que cheiro bom de pão!|Seu avental precisa de remendo.;Sonhei que caía num poço.|O gato sumiu de novo.|Hoje o vento está teimoso.|Me empresta um balde depois?|A cerveja de ontem estava aguada.;Meu filho aprendeu a assobiar.|As abóboras estão enormes.|O ferreiro anda resmungando.|Que calor para esta época!|Tem palha no seu cabelo.;Costurei a noite inteira.|O leite talhou.|Viu meu martelo?|O galo cantou fora de hora.|Dizem que a colheita será boa.;Meu dente dói desde ontem.|Vou fazer sopa de nabo.|A roda da carroça quebrou.|Parece que vai garoar.|Você está mais magro.;Troco cebolas por velas.|A vizinha ronca demais.|Achei um trevo hoje!|O poço está geladinho.|Lavei roupa à toa, olha o céu.;Meu pai conta sempre a mesma história.|Rato comeu meu queijo.|O sapateiro sumiu com meu par.|Que bela manhã, não?|Preciso de lenha.;Vai ter casamento, soube?|Minha cabra comeu meu chapéu.|O mel acabou na feira.|Dormi em cima do braço.|Seu arco está afiado, ouvi dizer.;Dez dias e a mesma goteira.|O repolho deu lagarta.|Hoje só quero um banco.|A feira estava cheia.|Até a taverna!');
 const EVENTOS=parte('Rotina cumprida, alma tranquila.|O Rei nos guarda.|A muralha é nossa mãe.|Nunca falte à missa.|Lá fora, só a morte.;Um monge chorava na escadaria.|Trancaram uma porta na igreja.|Falam em um livro perdido.|O vigia foi castigado.|Os sinos soaram tensos.;Sem sino, perdi a noção do tardar.|Quem cortaria uma corda sagrada?|O guarda cheirava a fumaça.|O feno queimou sozinho?|Rezem em dobro hoje.;A guarda anda de cabeça baixa.|Meu filho brincou até tarde.|Cadê os gritos de sempre?|Um soldado levou bronca do capitão.|A noite foi tão quieta.;A praça parece nua sem o símbolo.|Agradecer a quê, agora?|Meu marido quer subir no muro.|Mentiram para nossos avós?|O líder gagueja nos sermões.;A latrina do quartel tem fila.|Que ensopado fizeram para eles?|O portão do castelo está sozinho.|O taverneiro jura inocência.|Hoje ninguém manda calar.;O curandeiro curou minha mãe um dia.|Levo pão para a viagem.|Será que lá tem mar?|Obrigado por não desistir.|Hoje a rotina acabou.');
 falasDe=l=>{if(sus>=50)return l;const e=segue==2?6:cap>=13?5:cap>=10?4:cap>=6?3:cap>=4&&fase?2:cap>=2&&cap<4?1:0;const novas=[...EVENTOS[e],...DIARIAS[(dia-1)%10]];const livres=novas.filter(t=>!ditas.has(t));return livres.length?livres:l};
-</script></body></html>
+</script><script>
+// versão 17: baú de salvamento, controles de toque, tela sem distorção e cenário
+const CHAVE='alem-da-muralha-v1';
+const ler=()=>{try{return JSON.parse(localStorage.getItem(CHAVE))}catch(e){return null}};
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify({dia,hora,sus,cap,rot,visitou,x,y,a,ratos,mortos,penta,fogo,fogoH,diaSino,solto,veneno,fase,chaves,segue,leite,toques,diaRit,assembleia,extraFalas,falas:FALAS,ditas:[...ditas]}));return true}catch(e){return false}}
+function carregar(){const s=ler();if(!s)return;
+ ({dia,hora,sus,cap,rot,visitou,x,y,a,ratos,mortos,penta,fogo,fogoH,diaSino,solto,veneno,fase,chaves,segue,leite,toques,diaRit,assembleia,extraFalas}=s);
+ sala='casa';cata=false;mini=null;fig=null;onde=null;FALAS.splice(0,4,...s.falas);s.ditas.forEach(t=>ditas.add(t));
+ if(fase>=2)SALAS.igreja.o=SALAS.igreja.o.filter((o,i)=>!i||i%2)}
+function escolha(t,ops){pausa=true;K={};const bx=$('box');bx.hidden=false;bx.innerHTML=`<p>${t}</p>`;
+ for(const[nome,f]of ops){const b=document.createElement('button');b.textContent=nome;b.style.margin='0 8px 8px 0';b.onclick=()=>{bx.hidden=true;pausa=false;f&&f()};bx.append(b)}}
+fim=function(t){ler()?escolha(t,[['Voltar ao último salvamento',()=>location.reload()]]):escolha(t,[['Recomeçar',()=>location.reload()]])};
+
+// o baú, dentro de casa
+const bau=obj(2.6,3.55,()=>{const q=(c,l)=>quad(c,l.map(p=>proj(...p)));const x1=2.25,x2=2.95,y1=3.35,y2=3.8,h=.2;
+ const lados=[[x1,y1,x2,y1,'#7a4a22'],[x2,y1,x2,y2,'#5a3418'],[x2,y2,x1,y2,'#4a2a12'],[x1,y2,x1,y1,'#66401e']];
+ const dist=l=>Math.hypot((l[0]+l[2])/2-x,(l[1]+l[3])/2-y);
+ lados.sort((p,r)=>dist(r)-dist(p)).forEach(([ax,ay,bx,by,c])=>q(c,[[ax,ay,0],[bx,by,0],[bx,by,h],[ax,ay,h]]));
+ q('#8f5a2c',[[x1,y1,h],[x2,y1,h],[x2,y2,h],[x1,y2,h]]);
+ for(const u of[x1+.1,x2-.14])q('#d9a62e',[[u,y1,h+.005],[u+.05,y1,h+.005],[u+.05,y2,h+.005],[u,y2,h+.005]]);
+ if(y<y1)q('#ffd36b',[[2.55,y1,.1],[2.65,y1,.1],[2.65,y1,.18],[2.55,y1,.18]])});
+SALAS.casa.o.push(bau);
+const alBau=SALAS.casa.al;SALAS.casa.al=()=>[['bau',2.1,3.05,'','Salvar no baú'],...alBau()];
+const br17=barra;barra=(px,py)=>br17(px,py)||sala=='casa'&&px>2.2&&px<3&&py>3.3&&py<3.85;
+const ag17=agir;agir=function(){const s=!mini&&perto();if(s&&s[0]=='bau'){const ok=salvar();som(ok?520:90,.4);return caixa(ok?`Você guarda suas anotações no baú. Progresso salvo no dia ${dia}.`:'Este navegador não deixou salvar. Abra o jogo pelo GitHub Pages ou fora do modo anônimo.')}ag17()};
+
+// chão com pedras e capim, e nuvens
+const MIUDOS=[];for(let i=0;i<1400;i++){const px=1+Math.random()*18,py=1+Math.random()*18;if(VILA[py|0][px|0]=='.')MIUDOS.push([px,py,Math.random()<.4])}
+const ch17=chao;chao=()=>{ch17();if(sala||cata)return;const l=ceu()[2];
+ if(hora<19)for(let i=0;i<5;i++){const cx=((i*113-a*150+performance.now()/500)%520+520)%520-80,cy=18+i*29%40;for(const[d,r]of[[0,9],[11,12],[24,8]])bola('#ffffff30',cx+d,cy,r)}
+ for(const[px,py,capim]of MIUDOS){if(Math.hypot(px-x,py-y)>6||vala(px,py))continue;const p=proj(px,py);if(!p||p[0]<0||p[0]>320||p[1]>200)continue;const s=(p[1]-100)/45;
+  if(capim)for(const k of[-1,0,1])ret(`rgb(${80*l|0},${125*l|0},${50*l|0})`,p[0]+k*s,p[1]-s*(k?2:3),s*.5,s*(k?2:3));
+  else ret(`rgb(${150*l|0},${135*l|0},${105*l|0})`,p[0],p[1],s*2.2,s)}};
+
+// tela proporcional, com sombra nas bordas
+const tela=$('c'),luzEl=document.createElement('div');luzEl.id='luz';$('wrap').insertBefore(luzEl,$('box'));
+function ajustar(){const w=$('wrap').clientWidth,h=$('wrap').clientHeight,e=Math.min(w/320,h/200),cw=320*e,ch=200*e,top=h>w?Math.max(0,(h-ch)*.25):(h-ch)/2;
+ for(const el of[tela,luzEl])Object.assign(el.style,{position:'absolute',width:cw+'px',height:ch+'px',left:(w-cw)/2+'px',top:top+'px'})}
+new ResizeObserver(ajustar).observe($('wrap'));ajustar();
+
+// toque: alavanca à esquerda, arrastar a tela para olhar, botão de ação à direita
+const toque=matchMedia('(pointer:coarse)').matches,joy=document.createElement('div');joy.id='joy';joy.innerHTML='<i></i>';document.body.append(joy);
+if(toque)document.body.classList.add('toque');
+let dedo=null;
+function alavanca(e){const r=joy.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.max(1,Math.hypot(dx,dy));dx/=m;dy/=m;
+ joy.firstChild.style.transform=`translate(${dx*40}px,${dy*40}px)`;const z=v=>Math.abs(v)<.18?0:v;dx=z(dx);dy=z(dy);
+ K.w=Math.max(0,-dy);K.s=Math.max(0,dy);K.d=Math.max(0,dx)*.85;K.a=Math.max(0,-dx)*.85}
+function solta(e){if(e.pointerId!==dedo)return;dedo=null;joy.firstChild.style.transform='';K.w=K.s=K.a=K.d=0}
+joy.onpointerdown=e=>{dedo=e.pointerId;joy.setPointerCapture(dedo);alavanca(e)};joy.onpointermove=e=>{if(e.pointerId===dedo&&!pausa&&!mini)alavanca(e)};joy.onpointerup=joy.onpointercancel=solta;
+let olho=null,ox=0;
+tela.onpointerdown=e=>{olho=e.pointerId;ox=e.clientX;tela.setPointerCapture(olho)};
+tela.onpointermove=e=>{if(e.pointerId===olho&&!pausa&&!mini){a+=(e.clientX-ox)*.008;ox=e.clientX}};
+tela.onpointerup=tela.onpointercancel=()=>olho=null;
+addEventListener('contextmenu',e=>e.preventDefault());
+let rotulo='';
+const rd17=render;render=function(){rd17();document.body.classList.toggle('mini',!!mini);luzEl.classList.toggle('noite',noite()||cata);
+ if(!toque)return;const t=mini?'Agir':perto()?.[4]||'Agir';if(t!=rotulo)bE.textContent=rotulo=t};
+
+// abertura com "Continuar"
+if(ler())escolha('<b>Além da Muralha</b><br>Há um progresso guardado no baú da sua casa.',[['Continuar',carregar],['Novo jogo']]);
+</script>
+<script>
+// versão 18: colisão, treino dos minigames, aviso de suspeita, diário, banco, som, menu e texto no celular
+const lsG=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let diario=[],mudo=!!lsG('alem-mudo');const treino=new Set(lsG('alem-treino')||[]);
+
+// colisão: objetos do cenário deixam de ser atravessáveis
+const br18=barra;barra=(px,py)=>br18(px,py)||cenario().some(o=>!('d' in o)&&Math.hypot(o.x-px,o.y-py)<.3);
+
+// treino na primeira vez de cada minigame
+const TUTO={cabra:['Dar feno','Alterne ← e → (A e D) o mais rápido que puder, até encher a barra.'],
+venda:['Comprar na feira','Observe a sequência de lados e repita na mesma ordem com ← e →.'],
+esterco:['Recolher esterco','Aperte Agir (E) quando o marcador, que vai e volta, passar sobre a marca.'],
+horta:['Vender na horta','O preço muda sem parar. Aperte Agir (E) quando estiver alto (8 ou mais).'],
+forja:['Forja','Aperte Agir (E) no instante do golpe, seguindo o ritmo do martelo.'],
+arco:['Arco e flecha','Aperte Agir (E) quando a mira passar pelo centro do alvo.'],
+almoco:['Almoço','Aperte Agir (E) para cada colherada, com uma pausa entre elas. Apressado, você engasga.'],
+taverna:['Taverna','Os amigos fazem perguntas. Responda com ← ou →, escolhendo a resposta mais discreta.'],
+missa:['Missa','Segure Agir (E) quando mandarem ajoelhar e solte quando mandarem levantar.'],
+leite:['Ordenhar','Escolha a teta cheia com ↶ ↷ (A e D) e aperte Agir (E).']};
+const cm18=comecar;comecar=function(k){const T=TUTO[k];if(!T||treino.has(k))return cm18(k);treino.add(k);lsS('alem-treino',[...treino]);
+ caixa(`<b>${T[0]}</b><br>${T[1]}<br><br><i>Erros aumentam a suspeita. Esta explicação aparece só desta vez.</i>`,'Começar',()=>cm18(k))};
+
+// suspeita: motivo e avisos em 50% e 75%
+const su18=suspeita,AVS=[[50,'Os guardas estão de olho em você.'],[75,'O burburinho está crescendo.']];
+suspeita=function(n,t){const a0=sus;su18(n,t);if(sus>=100)return;aviso(`${t} (+${n} de suspeita)`);
+ for(const[l,m]of AVS)if(a0<l&&sus>=l)return caixa(`<b>Suspeita em ${sus|0}%.</b><br>${m} Em 100% a Igreja manda levá-lo. Cumpra a rotina na ordem e durma em casa à noite para baixá-la.`)};
+
+// diário de pistas
+const reg=(t)=>{if(typeof t=='string'&&t.length>40&&!diario.some(e=>e[1]==t))diario.push([dia,t])};
+const av18=avanca;avanca=function(){reg(HIST[cap]?.[2]);av18()};
+const cx18=caixa;caixa=function(t,b,f){if(typeof t=='string'&&t[0]=='“')reg(t);cx18(t,b,f)};
+const sv18=salvar;salvar=function(){const ok=sv18();if(ok){try{const s=ler();s.diario=diario;localStorage.setItem(CHAVE,JSON.stringify(s))}catch(e){}}return ok};
+if(ler()&&!$('box').hidden){const b=$('box').querySelector('button'),o=b.onclick;b.onclick=()=>{o();diario=ler()?.diario||[]}}
+function abrirDiario(volta){caixa(`<b>Diário de pistas</b>${diario.length?diario.map(([d,t])=>`<p><b>Dia ${d}.</b> ${t}</p>`).join(''):'<p>Nenhuma pista ainda. Fale com o prisioneiro e explore a vila.</p>'}`,'Voltar',volta)}
+
+// banco da praça: esperar uma hora
+const BANCO=obj(12.5,10.5,banco('#8a6a2f'));
+const ce18=cenario;cenario=()=>{const l=ce18();return sala||cata?l:[...l,BANCO]};
+const al18=alvos;alvos=function(){const l=al18();return sala||cata?l:[...l,['espera',12,10,'🪑','Sentar no banco (esperar 1h)']]};
+function esperar(){const i=rot,w=WIN[i];
+ if(noite()||hora>=17)return aviso('Já é tarde. Hora de ir para casa.');
+ if(ROT[i]&&w&&hora<w[1]&&hora+1>w[1])return aviso(`Esperar agora faria você perder: ${P[ROT[i]][3]}.`);
+ hora+=1;aviso('Você descansa no banco por uma hora.')}
+const ag18=agir;agir=function(){if(!mini){const s=perto();if(s&&s[0]=='espera')return esperar()}ag18()};
+
+// som ambiente: vento, pássaros de dia, grilos à noite e passos
+const so18=som;som=function(f,d){if(!mudo)so18(f,d)};
+['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}}));
+let ruido=null,vento=null,pass=.3,tPas=2,tGri=0;
+function prepara(){if(vento)return;const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;ruido=b;
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=.6;vento=ac.createGain();vento.gain.value=0;s.connect(f).connect(vento).connect(ac.destination);s.start()}
+function tom(f,d,v,tipo,f2){const o=ac.createOscillator(),n=ac.createGain(),t=ac.currentTime;o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d)}
+function passo(){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),n=ac.createGain(),t=ac.currentTime;s.buffer=ruido;f.type='lowpass';f.frequency.value=sala?500:300;n.gain.setValueAtTime(.14,t);n.gain.exponentialRampToValueAtTime(.001,t+.09);s.connect(f).connect(n).connect(ac.destination);s.start(t,Math.random(),.1)}
+function ambiente(dt){if(!ac)return;prepara();const t=ac.currentTime,dentro=!!sala||cata;
+ if(mudo){vento.gain.setTargetAtTime(0,t,.1);return}
+ vento.gain.setTargetAtTime(dentro?.012:(noite()?.07:.045)*(.7+.3*Math.sin(performance.now()/2500)),t,.4);
+ if((K.w||K.s)&&!mini){pass+=dt;if(pass>(noite()?.38:.46)){pass=0;passo()}}else pass=.3;
+ if(dentro)return;
+ if(!noite()&&hora>=5.5){tPas-=dt;if(tPas<0){tPas=1.5+Math.random()*4;const f=2400+Math.random()*1400;for(let i=0;i<2+(Math.random()*3|0);i++)setTimeout(()=>tom(f+i*150,.12,.035,'sine',f+500),i*140)}}
+ else if(noite()){tGri-=dt;if(tGri<0){tGri=.7;for(let i=0;i<3;i++)setTimeout(()=>tom(4300,.05,.018,'square'),i*90)}}}
+const tk18=tick;tick=function(dt){tk18(dt);try{ambiente(dt)}catch(e){}};
+
+// menu de pausa e botão de som
+const cria=(t,dir)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText=`position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:${dir};z-index:5;padding:4px 10px;font-size:20px;opacity:.85;border-radius:6px;touch-action:manipulation`;document.body.append(b);return b};
+const bMenu=cria('☰','max(6px,env(safe-area-inset-right,0px))'),bMudo=cria('','56px');
+const rotMudo=()=>bMudo.textContent=mudo?'🔇':'🔊';rotMudo();
+const trocaSom=()=>{mudo=!mudo;lsS('alem-mudo',mudo);rotMudo()};bMudo.onclick=trocaSom;
+function menu(){if(pausa)return;
+ escolha(`<b>Pausa</b><br>${toque?'Alavanca à esquerda anda, arraste a tela para olhar, o botão redondo age.':'W/S ou setas andam, A/D ou setas viram, E ou espaço age.'}<br><br><b>Objetivo:</b> ${$('obj').textContent}`,
+ [['Continuar'],['Diário de pistas',()=>abrirDiario(menu)],[mudo?'Ligar o som':'Silenciar',()=>{trocaSom();menu()}],
+ ...(ler()?[['Voltar ao último salvamento',()=>{carregar();diario=ler()?.diario||[];aviso('Salvamento carregado.')}]]:[])])}
+bMenu.onclick=menu;addEventListener('keydown',e=>{if(e.key=='Escape'||e.key=='p'||e.key=='P')menu()});
+
+// texto legível no celular em pé: usa o painel HTML em vez das letras pequenas do canvas
+document.head.insertAdjacentHTML('beforeend','<style>@media (orientation:portrait){#hud{font-size:19px;line-height:1.3;padding:8px 104px 8px 12px}}</style>');
+const rd18=render;render=function(){rd18();$('hud').hidden=!(matchMedia('(orientation:portrait)').matches&&!fora);bMenu.hidden=bMudo.hidden=!!fora};
+</script>
+</body></html>

@@ -12,7 +12,11 @@ Aqui, todos nascem, vivem e morrem dentro das muralhas. A paz depende da rotina:
 | Virar | A / D ou setas laterais | botões ↶ ↷ ou arrastar a tela |
 | Interagir | E ou espaço | botão **Agir (E)** |
 
-Cada hora do jogo dura cerca de 30 segundos. O progresso **não é salvo**: ao recarregar a página, o jogo recomeça.
+**Menu** (☰, ou Esc / P): controles, objetivo, diário de pistas, som e volta ao último salvamento. O banco da praça (🪑) deixa esperar uma hora. Os minigames explicam as regras na primeira vez.
+
+Cada hora do jogo dura cerca de 30 segundos. Para salvar, entre em casa e abra o **baú**. O progresso fica guardado neste navegador.
+
+No celular, use a alavanca à esquerda para andar, arraste a tela para olhar e toque no botão redondo para agir. Deitado fica melhor.
 
 ## Rotina da vila
 
